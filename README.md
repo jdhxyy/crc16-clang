@@ -1,7 +1,9 @@
 # crc16
 
 ## 介绍
-查表法计算crc 16。模型是CRC-16/MODBUS，多项式是8005。
+查表法计算crc 16和crc 32。
+- crc16模型是CRC-16/MODBUS，多项式是8005。
+- crc32模型是CRC-32/ISO-HDLC（zlib口径），多项式是04C11DB7，初始值0xFFFFFFFF，输入输出反射，结果异或0xFFFFFFFF。字符串"123456789"的校验值是0xCBF43926。
 
 ## 开源
 - [github上的项目地址](https://github.com/jdhxyy/crc16-clang)
@@ -21,6 +23,11 @@ uint16_t Crc16Checksum(uint8_t* bytes, int size);
 // Module is CRC-16/MODBUS,polynomial is 8005
 // return value is MSB
 uint16_t Crc16ChecksumFromCallback(Crc16ReadByteFunc readByte, int size);
+
+// Crc32Checksum check sum.Module is CRC-32/ISO-HDLC,polynomial is 04C11DB7
+// init value is 0xFFFFFFFF,input and output are reflected,xorout is 0xFFFFFFFF
+// check value of "123456789" is 0xCBF43926
+uint32_t Crc32Checksum(uint8_t* bytes, int size);
 ```
 
 ## 测试
@@ -33,6 +40,7 @@ uint16_t Crc16ChecksumFromCallback(Crc16ReadByteFunc readByte, int size);
 
 static void testCheckSum(void);
 static void testCheckSumFromCallback(void);
+static void testCrc32(void);
 static uint8_t readData(int offset);
 
 int main() {
@@ -40,6 +48,7 @@ int main() {
     ScunitAddSuite("test crc16");
     ScunitAddTest("testCheckSum", testCheckSum);
     ScunitAddTest("testCheckSumFromCallback", testCheckSumFromCallback);
+    ScunitAddTest("testCrc32", testCrc32);
     return 0;
 }
 
@@ -56,6 +65,12 @@ static void testCheckSum(void) {
 static void testCheckSumFromCallback(void) {
     uint16_t crc = Crc16ChecksumFromCallback(readData, 9);
     ScunitAssert(crc == 0x0eb2, "2");
+}
+
+static void testCrc32(void) {
+    uint8_t arr[] = {'1', '2', '3', '4', '5', '6', '7', '8', '9'};
+    uint32_t crc = Crc32Checksum(arr, 9);
+    ScunitAssert(crc == 0xCBF43926, "1");
 }
 
 static uint8_t readData(int offset) {
@@ -75,4 +90,8 @@ testCheckSum tag:2 SCUNIT_ASSERT pass
 -------------------->case:testCheckSumFromCallback begin
 testCheckSumFromCallback tag:2 SCUNIT_ASSERT pass
 -------------------->case:testCheckSumFromCallback end
+
+-------------------->case:testCrc32 begin
+testCrc32 tag:1 SCUNIT_ASSERT pass
+-------------------->case:testCrc32 end
 ```
